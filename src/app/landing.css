@@ -90,11 +90,13 @@ article:hover .capsule img{transform:scale(1.06)}
 @keyframes pop{from{opacity:.4;transform:scale(1.04)}to{opacity:1;transform:none}}
 .sw-label{font-weight:600;color:#0C0908;text-align:center}
 .swatches{display:grid;grid-template-columns:repeat(7,44px);gap:14px 12px;justify-content:center;padding:4px 0}
-.swatch{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:9999px;background:transparent;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.swatch{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:9999px;background:transparent;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .swatch:hover{transform:translateY(-3px) scale(1.06)}
 .swatch:active{transform:scale(.94)}
 .swatch-c{display:block;width:100%;height:100%;border-radius:9999px;box-shadow:inset 0 0 0 1px rgba(12,9,8,.16),0 4px 10px rgba(12,9,8,.1)}
 .swatch.on .swatch-c{box-shadow:inset 0 0 0 2px #064DB7,0 0 0 4px #E2DFD9,0 0 0 6px #064DB7,0 6px 14px rgba(12,9,8,.18)}
+.swatch.agotado .swatch-c{opacity:.22;filter:grayscale(.3)}
+.swatch.agotado::after{content:"";position:absolute;inset:0;border-radius:9999px;background:linear-gradient(135deg,transparent 46%,rgba(12,9,8,.55) 46%,rgba(12,9,8,.55) 54%,transparent 54%);pointer-events:none}
 .box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
 .boxp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .boxp img{width:100%;height:440px;object-fit:cover;border-radius:24px}

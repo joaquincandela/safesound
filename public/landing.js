@@ -122,11 +122,12 @@ function pintarCatalogo() {
   var caja = $('#swatches'); caja.innerHTML = '';
   ACABADOS.forEach(function (a) {
     var on = activo && a.id === sel;
+    var agotado = a.c[0] === '#111111' || a.c[1] === '#111111';
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'swatch' + (on ? ' on' : '');
+    b.type = 'button'; b.className = 'swatch' + (on ? ' on' : '') + (agotado ? ' agotado' : '');
     b.setAttribute('aria-pressed', on);
-    b.setAttribute('aria-label', 'VOID ' + a.name + ' — ' + a.tone);
-    b.title = a.name + ' · ' + a.tone;
+    b.setAttribute('aria-label', 'VOID ' + a.name + ' — ' + a.tone + (agotado ? ' (agotado)' : ''));
+    b.title = a.name + ' · ' + a.tone + (agotado ? ' (agotado)' : '');
     b.innerHTML = '<span class="swatch-c" style="background:linear-gradient(135deg,' + a.c[0] + ' 50%,' + a.c[1] + ' 50%)"></span>';
     b.onclick = function () { sel = a.id; qty = 1; activo = true; elegido = true; pintarCatalogo(); pintarPedido(); };
     caja.appendChild(b);

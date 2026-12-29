@@ -49,13 +49,17 @@ export default function VoidVariantSelector({
           </p>
           <div className="mt-2 flex items-center gap-3">
             <div className="flex items-center gap-2">
-              {selectedVariant.swatches.map((swatch) => (
-                <span
-                  key={`${selectedVariant.id}-${swatch}`}
-                  className="h-4 w-4 rounded-full border border-black/10 shadow-sm"
-                  style={{ backgroundColor: swatch }}
-                />
-              ))}
+              {selectedVariant.swatches.map((swatch) => {
+                const agotado = swatch === "#111111";
+                return (
+                  <span
+                    key={`${selectedVariant.id}-${swatch}`}
+                    className={`relative h-4 w-4 rounded-full border border-black/10 shadow-sm ${agotado ? "opacity-25" : ""}`}
+                    style={{ backgroundColor: swatch }}
+                    title={agotado ? "Agotado" : undefined}
+                  />
+                );
+              })}
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-black text-[#252525]">
@@ -105,13 +109,17 @@ export default function VoidVariantSelector({
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div className="flex items-center gap-2">
-                      {variant.swatches.map((swatch) => (
-                        <span
-                          key={`${variant.id}-${swatch}`}
-                          className="h-4 w-4 rounded-full border border-black/10 shadow-sm"
-                          style={{ backgroundColor: swatch }}
-                        />
-                      ))}
+                      {variant.swatches.map((swatch) => {
+                        const agotado = swatch === "#111111";
+                        return (
+                          <span
+                            key={`${variant.id}-${swatch}`}
+                            className={`relative h-4 w-4 rounded-full border border-black/10 shadow-sm ${agotado ? "opacity-25" : ""}`}
+                            style={{ backgroundColor: swatch }}
+                            title={agotado ? "Agotado" : undefined}
+                          />
+                        );
+                      })}
                     </div>
 
                     <div className="min-w-0">
