@@ -65,7 +65,8 @@ var sel = 'bs', qty = 1, lineas = [], activo = true, elegido = false;
 
 /* Cada 2 pares, aunque sean de colores distintos, cuestan PRECIO_PACK_2. */
 function precio(n) { return Math.floor(n / 2) * PRECIO_PACK_2 + (n % 2) * PRECIO; }
-function pedido() { return activo ? lineas.concat([{ id: sel, qty: qty }]) : lineas.slice(); }
+function esAgotado(a) { return /black/i.test(a.name) || a.c[0] === '#111111' || a.c[1] === '#111111'; }
+function pedido() { return activo ? (esAgotado(porId(sel)) ? lineas.slice() : lineas.concat([{ id: sel, qty: qty }])) : lineas.slice(); }
 function totalPares() { return pedido().reduce(function (t, l) { return t + l.qty; }, 0); }
 function mensaje() {
   var txt = pedido().map(function (l) { return l.qty + ' VOID ' + porId(l.id).name; }).join(', ');
@@ -79,24 +80,36 @@ function datosPixel() {
 function pixel(ev, datos) { if (window.fbq) fbq('track', ev, datos); }
 
 function pintarPedido() {
-  var a = porId(sel), total = precio(totalPares()), pares = totalPares();
+  var a = porId(sel), agotado = esAgotado(a), total = precio(totalPares()), pares = totalPares();
   $('#selName').textContent = activo ? 'VOID ' + a.name : 'Elige otro color';
-  $('#selTone').textContent = activo ? a.tone : 'Toca un acabado para sumarlo';
+  $('#selTone').textContent = agotado ? 'Agotado por ahora' : (activo ? a.tone : 'Toca un acabado para sumarlo');
   $('#selTotal').textContent = total;
   $('#selWas').textContent = pares > 1 ? pares * PRECIO : PRECIO_ANTES;
   $('#qty').textContent = activo ? qty : '–';
-  $('#qInc').disabled = $('#qDec').disabled = $('#addColor').disabled = !activo;
+  $('#qInc').disabled = $('#qDec').disabled = $('#addColor').disabled = !activo || agotado;
+  $('#addColor').textContent = agotado ? 'Agotado' : 'Agregar otro color';
   var img = $('#selImg');
   img.src = '/assets/full-' + sel + '.jpg';
   img.alt = 'VOID ' + a.name;
-  $$('.wa').forEach(function (l) { l.href = enlaceWa(); });
+  $$('.wa').forEach(function (l) {
+    if (agotado && !pedido().length) {
+      l.removeAttribute('href');
+      l.textContent = 'Agotado';
+    } else {
+      l.href = enlaceWa();
+      l.textContent = 'Pedir por WhatsApp';
+    }
+  });
 
   var txt = $('#buyTxt'), btn = $('#buyBtn'), th = $('#buyTh');
-  if (elegido) {
+  if (agotado && !pedido().length) {
+    txt.textContent = 'Agotado por ahora';
+    btn.textContent = 'Agotado'; btn.removeAttribute('href'); btn.removeAttribute('target'); th.hidden = true;
+  } else if (elegido) {
     var uno = pedido().length === 1;
     txt.textContent = (uno ? pedido()[0].qty + ' ' + porId(pedido()[0].id).name : pares + ' pares') + ' · S/ ' + total;
     btn.textContent = 'Pedir'; btn.href = enlaceWa(); btn.target = '_blank'; btn.rel = 'noopener';
-    th.src = '/assets/th-' + (activo ? sel : lineas[lineas.length - 1].id) + '.jpg'; th.hidden = false;
+    th.src = '/assets/th-' + (activo && !agotado ? sel : lineas[lineas.length - 1].id) + '.jpg'; th.hidden = false;
   } else {
     txt.textContent = 'Elige tu color';
     btn.textContent = 'Ver colores'; btn.href = '#catalogo'; btn.removeAttribute('target'); th.hidden = true;
@@ -122,21 +135,25 @@ function pintarCatalogo() {
   var caja = $('#swatches'); caja.innerHTML = '';
   ACABADOS.forEach(function (a) {
     var on = activo && a.id === sel;
-    var agotado = a.c[0] === '#111111' || a.c[1] === '#111111';
+    var agotado = esAgotado(a);
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'swatch' + (on ? ' on' : '') + (agotado ? ' agotado' : '');
     b.setAttribute('aria-pressed', on);
     b.setAttribute('aria-label', 'VOID ' + a.name + ' — ' + a.tone + (agotado ? ' (agotado)' : ''));
     b.title = a.name + ' · ' + a.tone + (agotado ? ' (agotado)' : '');
     b.innerHTML = '<span class="swatch-c" style="background:linear-gradient(135deg,' + a.c[0] + ' 50%,' + a.c[1] + ' 50%)"></span>';
-    b.onclick = function () { sel = a.id; qty = 1; activo = true; elegido = true; pintarCatalogo(); pintarPedido(); };
+    b.onclick = function () {
+      sel = a.id; qty = 1; activo = true; elegido = !agotado;
+      pintarCatalogo(); pintarPedido();
+    };
     caja.appendChild(b);
   });
 }
 
-$('#qInc').onclick = function () { qty = Math.min(qty + 1, 20); elegido = true; pintarPedido(); };
-$('#qDec').onclick = function () { qty = Math.max(qty - 1, 1); elegido = true; pintarPedido(); };
+$('#qInc').onclick = function () { if (esAgotado(porId(sel))) return; qty = Math.min(qty + 1, 20); elegido = true; pintarPedido(); };
+$('#qDec').onclick = function () { if (esAgotado(porId(sel))) return; qty = Math.max(qty - 1, 1); elegido = true; pintarPedido(); };
 $('#addColor').onclick = function () {
+  if (esAgotado(porId(sel))) return;
   var ya = lineas.filter(function (l) { return l.id === sel; })[0];
   if (ya) ya.qty += qty; else lineas.push({ id: sel, qty: qty });
   pixel('AddToCart', { value: qty * PRECIO, currency: 'PEN', content_type: 'product', content_ids: [sel] });
@@ -145,7 +162,7 @@ $('#addColor').onclick = function () {
 };
 $$('.wa').concat([$('#buyBtn')]).forEach(function (l) {
   l.addEventListener('click', function () {
-    if (l.id === 'buyBtn' && !elegido) return;
+    if (l.id === 'buyBtn' && (!elegido || esAgotado(porId(sel)))) return;
     pixel('InitiateCheckout', datosPixel());
     pixel('Lead', datosPixel());
   });
