@@ -143,7 +143,7 @@ function pintarCatalogo() {
     b.title = a.name + ' · ' + a.tone + (agotado ? ' (agotado)' : '');
     b.innerHTML = '<span class="swatch-c" style="background:linear-gradient(135deg,' + a.c[0] + ' 50%,' + a.c[1] + ' 50%)"></span>';
     b.onclick = function () {
-      sel = a.id; qty = 1; activo = true; elegido = !agotado;
+      sel = a.id; qty = 1; activo = true; elegido = !agotado || lineas.length > 0;
       pintarCatalogo(); pintarPedido();
     };
     caja.appendChild(b);
